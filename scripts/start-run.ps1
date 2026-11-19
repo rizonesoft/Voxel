@@ -7,12 +7,12 @@
 # build it and is not used for this project; see docs/campaign.md.
 #
 #   pwsh scripts/start-run.ps1                    start the run in Claude Code (the latest Opus)
-#   pwsh scripts/start-run.ps1 -Runner agy        start it in Antigravity on Orchestrator (Carbon) (the Carbon runner)
+#   pwsh scripts/start-run.ps1 -Runner agy        start it in Antigravity on Gemini 4 Neon (medium effort)
 #   pwsh scripts/start-run.ps1 -InstallShortcut   put "Voxel Claude campaign" and "Voxel Carbon campaign"
 #                                                 on the desktop, each running the line above for its runner
 #   pwsh scripts/start-run.ps1 -DryRun            print what would run or be written, and change nothing
 #   pwsh scripts/start-run.ps1 -Model sonnet      start on another model
-#   pwsh scripts/start-run.ps1 -Effort high       start the Claude runner at another effort (default medium)
+#   pwsh scripts/start-run.ps1 -Effort high       start the runner at another effort (default medium)
 #   pwsh scripts/start-run.ps1 -TakeOver          take over a held run guard without being asked
 #
 # Each shortcut's icon is Voxel's icon (assets/brand/voxel.ico) with its runner's badge in the corner, as the owner's
@@ -30,8 +30,8 @@
 #
 # The Claude runner's model is the alias `opus`, which Claude Code resolves to the newest Opus, so the shortcut never
 # needs editing when a new one ships, and its effort is medium, passed as --effort so the user's own interactive default
-# (effortLevel in settings.json) never decides a campaign's cost. The Carbon runner's is gemini-pro-orchestrator
-# (Orchestrator (Carbon)), which manages effort internally across its Carbon planning and Hydrogen execution turns.
+# (effortLevel in settings.json) never decides a campaign's cost. The Antigravity runner's is gemini-4-neon-medium
+# (Gemini 4 Neon at medium effort), passed with --effort=medium unless overridden with an Orchestrator model.
 #
 # The session signs in with the long-lived token (`claude setup-token`, valid one year) kept in the user variable
 # CLAUDE_CODE_OAUTH_TOKEN. A window opened before the token was stored does not have it yet, so it is read from the
@@ -65,7 +65,7 @@ if ($env:CONCLAVE_AUTOMATION -and -not $InstallShortcut) {
 }
 $repo = Split-Path $PSScriptRoot
 $tokenName = 'CLAUDE_CODE_OAUTH_TOKEN'
-if (-not $Model) { $Model = if ($Runner -eq 'agy') { 'gemini-pro-orchestrator' } else { 'opus' } }
+if (-not $Model) { $Model = if ($Runner -eq 'agy') { 'gemini-4-neon-medium' } else { 'opus' } }
 if (-not $GuardFile) { $GuardFile = Join-Path $repo 'build\claude-campaign-guard.json' }
 
 # Each runner's shortcut: its name is also the window title, so the operator can tell the campaigns apart.
@@ -73,7 +73,7 @@ $shortcuts = @(
   @{ Runner = 'claude'; Name = 'Voxel Claude campaign'; Icon = 'voxel-campaign-claude.ico'
      Description = 'Start the Voxel campaign in Claude Code (the latest Opus)' },
   @{ Runner = 'agy'; Name = 'Voxel Carbon campaign'; Icon = 'voxel-campaign-carbon.ico'
-     Description = 'Start the Voxel campaign in Google Antigravity on Orchestrator (Carbon)' }
+     Description = 'Start the Voxel campaign in Google Antigravity on Gemini 4 Neon (medium effort)' }
 )
 $title = ($shortcuts | Where-Object { $_.Runner -eq $Runner }).Name
 
@@ -141,7 +141,8 @@ if ($Runner -eq 'agy') {
   # Antigravity takes its flags as --name=value; --prompt-interactive runs the goal and keeps the session open. It
   # chooses its own conversation id, which the run guard records (agy --help, 1.5.6).
   $agent = 'agy'
-  $arguments = @("--model=$Model", '--dangerously-skip-permissions', "--prompt-interactive=$Goal")
+  $agyEffort = if ($Model -match '^(gemini-pro-orchestrator|Orchestrator\b)') { @() } else { @("--effort=$Effort") }
+  $arguments = @("--model=$Model") + $agyEffort + @('--dangerously-skip-permissions', "--prompt-interactive=$Goal")
 } else {
   $agent = 'claude'
   $session = [guid]::NewGuid().ToString()
