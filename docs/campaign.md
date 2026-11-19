@@ -9,7 +9,7 @@ Double-click a desktop shortcut:
 | Shortcut | Runner |
 | -------- | ------ |
 | **Voxel Claude campaign** | Claude Code on the latest Opus, medium effort |
-| **Voxel Carbon campaign** | Google Antigravity on Orchestrator (Carbon) |
+| **Voxel Gemini campaign** | Google Antigravity on Orchestrator (Carbon) |
 
 Each carries Voxel's icon with its runner's badge. They were written on 2026-11-17; `pwsh scripts/start-run.ps1 -InstallShortcut` writes them again on another PC or after the checkout moves. Without a shortcut: `pwsh scripts/start-run.ps1` (Claude) or `pwsh scripts/start-run.ps1 -Runner agy` (Carbon). `-DryRun` prints what would run and changes nothing.
 

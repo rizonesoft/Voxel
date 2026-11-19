@@ -8,7 +8,7 @@
 #
 #   pwsh scripts/start-run.ps1                    start the run in Claude Code (the latest Opus)
 #   pwsh scripts/start-run.ps1 -Runner agy        start it in Antigravity on Gemini 4 Neon (medium effort)
-#   pwsh scripts/start-run.ps1 -InstallShortcut   put "Voxel Claude campaign" and "Voxel Carbon campaign"
+#   pwsh scripts/start-run.ps1 -InstallShortcut   put "Voxel Claude campaign" and "Voxel Gemini campaign"
 #                                                 on the desktop, each running the line above for its runner
 #   pwsh scripts/start-run.ps1 -DryRun            print what would run or be written, and change nothing
 #   pwsh scripts/start-run.ps1 -Model sonnet      start on another model
@@ -72,7 +72,7 @@ if (-not $GuardFile) { $GuardFile = Join-Path $repo 'build\claude-campaign-guard
 $shortcuts = @(
   @{ Runner = 'claude'; Name = 'Voxel Claude campaign'; Icon = 'voxel-campaign-claude.ico'
      Description = 'Start the Voxel campaign in Claude Code (the latest Opus)' },
-  @{ Runner = 'agy'; Name = 'Voxel Carbon campaign'; Icon = 'voxel-campaign-carbon.ico'
+  @{ Runner = 'agy'; Name = 'Voxel Gemini campaign'; Icon = 'voxel-campaign-carbon.ico'
      Description = 'Start the Voxel campaign in Google Antigravity on Gemini 4 Neon (medium effort)' }
 )
 $title = ($shortcuts | Where-Object { $_.Runner -eq $Runner }).Name
