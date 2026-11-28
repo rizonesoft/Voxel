@@ -6,3 +6,5 @@
 
 # Python bytecode from the kit scripts
 __pycache__/
+
+.private/
